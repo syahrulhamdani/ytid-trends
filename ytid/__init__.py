@@ -45,12 +45,12 @@ class YouTube:
                     api_message = error.get("message", "")
                 except (ValueError, AttributeError):
                     pass
-            # Keep the cause chained, but make sure it cannot leak the key.
-            exc.args = tuple(self._redact(str(a)) for a in exc.args)
+            # Do not chain the original exception: its request/response
+            # objects still hold the full URL, including the API key.
             detail = self._redact(api_message or str(exc))
             raise ReadError(
                 "Error while retrieving trending videos: {}".format(detail)
-            ) from exc
+            ) from None
         return res.json()
 
     def get_trendings(self, region_code: str = "ID",

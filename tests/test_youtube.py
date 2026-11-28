@@ -36,15 +36,15 @@ def test_http_error_does_not_leak_api_key(client, caplog):
         with caplog.at_level(logging.DEBUG), pytest.raises(ReadError) as exc:
             client.get_trendings()
     assert KEY not in str(exc.value)
-    assert KEY not in str(exc.value.__cause__)
     assert KEY not in caplog.text
 
 
-def test_error_chains_original_exception(client):
+def test_error_does_not_chain_original_exception(client):
     with patch("ytid.requests.get", return_value=_response(status=500)):
         with pytest.raises(ReadError) as exc:
             client.get_trendings()
-    assert isinstance(exc.value.__cause__, requests.RequestException)
+    assert exc.value.__cause__ is None
+    assert exc.value.__suppress_context__
 
 
 def test_quota_error_surfaces_api_message(client):
@@ -62,7 +62,6 @@ def test_connection_error_is_wrapped(client):
         with pytest.raises(ReadError) as exc:
             client.get_trendings()
     assert KEY not in str(exc.value)
-    assert KEY not in str(exc.value.__cause__)
 
 
 def test_missing_items_returns_empty_list(client):
