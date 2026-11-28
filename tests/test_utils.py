@@ -39,3 +39,10 @@ def test_append_with_mismatched_columns_raises(tmp_path, df):
     with pytest.raises(ValueError):
         save_to_csv(other, target.as_posix())
     assert pd.read_csv(target).shape == (2, 2)
+
+
+def test_empty_existing_file_is_treated_as_new(tmp_path, df):
+    target = tmp_path / "trending.csv"
+    target.touch()
+    save_to_csv(df, target.as_posix())
+    assert pd.read_csv(target).shape == (2, 2)

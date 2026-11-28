@@ -22,7 +22,7 @@ def save_to_csv(data: pd.DataFrame, filename: str = "trending.csv"):
     path = Path(filename)
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    if not path.exists():
+    if not path.exists() or path.stat().st_size == 0:
         data.to_csv(path, index=False)
         return
 
