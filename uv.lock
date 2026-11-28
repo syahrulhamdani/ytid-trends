@@ -250,12 +250,16 @@ name = "ytid-trends"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "pandas" },
     { name = "polars", extra = ["numpy", "pandas", "pyarrow", "pydantic"] },
+    { name = "pytz" },
     { name = "requests" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "pandas", specifier = ">=2.2.3,<3" },
     { name = "polars", extras = ["numpy", "pandas", "pyarrow", "pydantic"], specifier = ">=1.20.0,<1.21.0" },
+    { name = "pytz", specifier = ">=2024.2" },
     { name = "requests", specifier = "~=2.32.3" },
 ]
