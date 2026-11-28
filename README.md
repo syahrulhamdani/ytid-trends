@@ -1,6 +1,6 @@
 # YouTube Indonesia Trending Data
 
-[![GitHub Super-Linter](https://github.com/syahrulhamdani/ytid-trends/workflows/Lint%20Code%20Base/badge.svg)](https://github.com/marketplace/actions/super-linter)
+[![CI](https://github.com/syahrulhamdani/ytid-trends/actions/workflows/ci.yml/badge.svg)](https://github.com/syahrulhamdani/ytid-trends/actions/workflows/ci.yml)
 
 
 Extract YouTube Indonesia trending data.
