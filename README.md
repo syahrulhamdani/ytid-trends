@@ -26,4 +26,8 @@ uv run python main.py      # retrieve trending videos into DATADIR
 
 ## Data Description
 
-Coming Soon.
+Full column documentation is coming soon.
+
+Deprecated columns: `dislike` and `favorite` are kept so the CSV schema stays
+stable, but they carry no data. YouTube removed public dislike counts in
+Dec 2021 (`dislike` is empty) and `favoriteCount` is always 0 (`favorite`).
