@@ -5,12 +5,6 @@ from typing import Any, Dict
 THUMBNAIL_PREFERENCE = ("high", "medium", "default")
 
 
-# Columns kept so the CSV schema stays stable, but YouTube no longer fills
-# them: public dislike counts were removed in Dec 2021 and favoriteCount is
-# always 0. Consumers should not rely on them.
-DEPRECATED_STATISTICS = ("dislike", "favorite")
-
-
 @dataclass
 class Video:
     """Video resource instance."""
@@ -61,8 +55,9 @@ class Video:
             "blocked_region": self.content_detail.get(
                 "regionRestriction", {}).get("blocked"),
         }
-        # `dislike` and `favorite` are kept for schema compatibility only;
-        # see DEPRECATED_STATISTICS.
+        # `dislike` and `favorite` are kept for schema compatibility only:
+        # YouTube removed public dislike counts in Dec 2021 and favoriteCount
+        # is always 0. Consumers should not rely on them.
         statistic = {
             "view": self.statistic.get("viewCount"),
             "like": self.statistic.get("likeCount"),

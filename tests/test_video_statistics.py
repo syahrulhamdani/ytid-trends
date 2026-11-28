@@ -27,7 +27,3 @@ def test_statistic_columns_keep_schema_order():
     stats = ["view", "like", "dislike", "favorite", "comment"]
     assert [k for k in row if k in stats] == stats
 
-
-def test_deprecated_statistics_are_declared():
-    from common.video import DEPRECATED_STATISTICS
-    assert DEPRECATED_STATISTICS == ("dislike", "favorite")
