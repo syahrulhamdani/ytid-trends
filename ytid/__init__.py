@@ -6,7 +6,7 @@ import requests
 from requests.exceptions import RequestException
 
 from common.video import Video
-from ytid.exceptions import ReadError
+from ytid.exceptions import ReadError, YoutubeError
 
 
 _LOGGER = logging.getLogger(__name__)
@@ -23,16 +23,35 @@ class YouTube:
     url: str
     api_key: str
 
+    def __post_init__(self):
+        if not self.url or not self.api_key:
+            raise YoutubeError(
+                "YouTube URL and API key must be set (see .env.example)"
+            )
+
+    def _redact(self, text: str) -> str:
+        return text.replace(self.api_key, "***")
+
     def _get(self, payload: Dict[str, Any]):
         try:
             res = requests.get(self.url, params=payload)
             res.raise_for_status()
-        except RequestException:
+        except RequestException as exc:
+            api_message = ""
+            response = getattr(exc, "response", None)
+            if response is not None:
+                try:
+                    error = response.json().get("error", {})
+                    api_message = error.get("message", "")
+                except (ValueError, AttributeError):
+                    pass
+            # Do not chain the original exception: its request/response
+            # objects still hold the full URL, including the API key.
+            detail = self._redact(api_message or str(exc))
             raise ReadError(
-                "Error while retrieving based on payload: {}".format(payload)
-            )
-        else:
-            return res.json()
+                "Error while retrieving trending videos: {}".format(detail)
+            ) from None
+        return res.json()
 
     def get_trendings(self, region_code: str = "ID",
                       result_per_page: int = 50) -> List[Video]:
@@ -58,7 +77,7 @@ class YouTube:
         }
 
         response = self._get(payload)
-        videos = response.get("items")
+        videos = response.get("items") or []
         _LOGGER.debug("Got %d videos from youtube", len(videos))
 
         cursor = response.get("nextPageToken")
@@ -66,7 +85,7 @@ class YouTube:
             payload["pageToken"] = cursor
             response = self._get(payload)
             cursor = response.get("nextPageToken")
-            videos.extend(response.get("items"))
+            videos.extend(response.get("items") or [])
             _LOGGER.debug("Got %d videos", len(videos))
 
         videos = [
