@@ -1,30 +1,35 @@
 """Module consists of utility functions."""
-import os
+from pathlib import Path
 
 import pandas as pd
 
 
 def save_to_csv(data: pd.DataFrame, filename: str = "trending.csv"):
-    """Save data as csv in the given datadir.
+    """Save data as csv, creating parent directories if needed.
 
-    Create the directory (and intermediate dirs) if it
-    doesn't exist yet. If the file has been created,
-    then append it.
+    If the file already exists, the data is appended without a header,
+    provided its columns match the existing header.
 
     Args:
         data (pd.DataFrame): data to be saved.
-        filename (str): directory and the name of the file.
-            Default is to save as `trending.csv` in current dir.
+        filename (str): path of the csv file. Default is to save as
+            `trending.csv` in the current dir.
 
-    Return:
-        None
+    Raises:
+        ValueError: if appending to an existing file whose header
+            differs from the columns of `data`.
     """
-    if not os.path.isdir(filename.split("/")[-2]):
-        os.makedirs(filename.split("/")[-2])
+    path = Path(filename)
+    path.parent.mkdir(parents=True, exist_ok=True)
 
-    if not os.path.exists(filename):
-        data.to_csv(filename, index=False)
+    if not path.exists():
+        data.to_csv(path, index=False)
         return
 
-    data.to_csv(filename, index=False, header=False, mode="a")
-    return
+    existing = list(pd.read_csv(path, nrows=0).columns)
+    if existing != list(data.columns):
+        raise ValueError(
+            "Columns mismatch for {}: existing {}, got {}".format(
+                path, existing, list(data.columns))
+        )
+    data.to_csv(path, index=False, header=False, mode="a")
