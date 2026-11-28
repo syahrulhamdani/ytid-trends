@@ -15,8 +15,14 @@ can access and do what they want to do.
 
 ## Getting Started
 
-This repository uses Python 3.8. I use [pyenv](https://github.com/pyenv/pyenv) to manage the python version and
-[pipenv](https://github.com/pypa/pipenv) to manage the virtual environment.
+This repository uses Python 3.12 and [uv](https://docs.astral.sh/uv/) to manage
+the Python version and the virtual environment.
+
+```bash
+uv sync                    # create .venv and install dependencies
+cp .env.example .env       # then set API_KEY (YouTube Data API key)
+uv run python main.py      # retrieve trending videos into DATADIR
+```
 
 ## Data Description
 

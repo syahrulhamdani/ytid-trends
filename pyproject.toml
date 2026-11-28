@@ -1,17 +1,16 @@
-[tool.poetry]
+[project]
 name = "ytid-trends"
 version = "0.1.0"
 description = "Indonesia YouTube Trending Video Statistics"
-authors = ["syahrulhamdani <23093968+syahrulhamdani@users.noreply.github.com>"]
+authors = [{ name = "syahrulhamdani", email = "23093968+syahrulhamdani@users.noreply.github.com" }]
+requires-python = "~=3.12.8"
 readme = "README.md"
-package-mode = false
+dependencies = [
+    "pandas>=2.2.3,<3",
+    "pytz>=2024.2",
+    "requests~=2.32.3",
+    "polars[numpy, pandas, pyarrow, pydantic]>=1.20.0,<1.21.0",
+]
 
-[tool.poetry.dependencies]
-python = "~3.12.8"
-requests = "~2.32.3"
-polars = {version = ">=1.20.0,<1.21.0", extras = ["numpy", "pandas", "pyarrow", "pydantic"]}
-
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+[tool.uv]
+package = false
