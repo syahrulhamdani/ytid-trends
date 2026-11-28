@@ -1,6 +1,8 @@
 """Module for representing a video."""
 from dataclasses import dataclass
-from typing import Dict
+from typing import Any, Dict
+
+THUMBNAIL_PREFERENCE = ("high", "medium", "default")
 
 
 @dataclass
@@ -11,19 +13,25 @@ class Video:
     content_detail: Dict[str, str]
     statistic: Dict[str, int]
 
+    def _best_thumbnail(self) -> Dict[str, Any]:
+        """Return the highest available thumbnail, or an empty dict."""
+        thumbnails = self.snippet.get("thumbnails") or {}
+        for size in THUMBNAIL_PREFERENCE:
+            if thumbnails.get(size):
+                return thumbnails[size]
+        return {}
+
     def to_dict(self, **kwargs):
         """Convert video instance to dictionary."""
+        thumbnail = self._best_thumbnail()
         snippet = {
             "publish_time": self.snippet.get("publishedAt"),
             "channel_id": self.snippet.get("channelId"),
             "title": self.snippet.get("title"),
             "description": self.snippet.get("description"),
-            "thumbnail_url": self.snippet.get(
-                "thumbnails", {}).get("high").get("url"),
-            "thumbnail_width": self.snippet.get(
-                "thumbnails", {}).get("high").get("width"),
-            "thumbnail_height": self.snippet.get(
-                "thumbnails", {}).get("high").get("height"),
+            "thumbnail_url": thumbnail.get("url"),
+            "thumbnail_width": thumbnail.get("width"),
+            "thumbnail_height": thumbnail.get("height"),
             "channel_name": self.snippet.get("channelTitle"),
             "tags": self.snippet.get("tags"),
             "category_id": self.snippet.get("categoryId"),
