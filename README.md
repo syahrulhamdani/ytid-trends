@@ -30,6 +30,14 @@ uv's `--env-file`. Use the same flag for other entry points, e.g.
 `uv run --env-file .env python last_retrieved_trending.py`. Alternatively,
 export the variables in your shell and run `uv run python main.py`.
 
+## Daily workflow
+
+A scheduled GitHub Actions workflow retrieves the trending videos daily,
+stores them in GCS and publishes the dataset to Kaggle. One-time setup:
+[docs/deploy/gcp-setup.md](docs/deploy/gcp-setup.md). Locally,
+`GCS_UPLOAD=true uv run python daily.py` adds the GCS upload; without it,
+`daily.py` behaves like `main.py`.
+
 ## Data Description
 
 Full column documentation is coming soon.
