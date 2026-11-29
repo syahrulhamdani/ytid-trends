@@ -21,8 +21,14 @@ the Python version and the virtual environment.
 ```bash
 uv sync                    # create .venv and install dependencies
 cp .env.example .env       # then set API_KEY (YouTube Data API key)
-uv run python main.py      # retrieve trending videos into DATADIR
+uv run --env-file .env python main.py   # retrieve trending videos into DATADIR
 ```
+
+The application reads `API_KEY`, `URL`, `DATADIR` and `LOG_LEVEL` from
+environment variables and does not load `.env` itself, so pass the file with
+uv's `--env-file`. Use the same flag for other entry points, e.g.
+`uv run --env-file .env python last_retrieved_trending.py`. Alternatively,
+export the variables in your shell and run `uv run python main.py`.
 
 ## Data Description
 

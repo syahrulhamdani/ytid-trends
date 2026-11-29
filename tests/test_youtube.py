@@ -92,3 +92,8 @@ def test_empty_later_page_does_not_crash(client):
 def test_missing_config_fails_fast(url, key):
     with pytest.raises(YoutubeError):
         YouTube(url=url, api_key=key)
+
+
+def test_missing_config_error_hints_env_file():
+    with pytest.raises(YoutubeError, match="--env-file"):
+        YouTube(url="", api_key="")

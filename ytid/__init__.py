@@ -26,7 +26,8 @@ class YouTube:
     def __post_init__(self):
         if not self.url or not self.api_key:
             raise YoutubeError(
-                "YouTube URL and API key must be set (see .env.example)"
+                "YouTube URL and API key must be set (see .env.example); "
+                "export them or run with `uv run --env-file .env ...`"
             )
 
     def _redact(self, text: str) -> str:
