@@ -1,0 +1,82 @@
+name: Daily retrieval
+
+on:
+  schedule:
+    - cron: "0 17 * * *" # 00:00 Asia/Jakarta
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-retrieval
+  cancel-in-progress: false
+
+jobs:
+  retrieve:
+    name: Retrieve and upload to GCS
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation
+    env:
+      GCS_UPLOAD: "true"
+      DATADIR: data
+      URL: https://youtube.googleapis.com/youtube/v3/videos
+      LOG_LEVEL: INFO
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - name: Retrieve trending videos and upload to GCS
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+        run: uv run python daily.py
+      - name: Keep CSV as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: trending-csv
+          path: data/*.csv
+          retention-days: 5
+
+  kaggle:
+    # Separate job: the GCS upload above is already done and cannot be undone
+    # by a Kaggle failure. A failure here shows as a red job; re-run just this
+    # job (or re-dispatch) to re-sync Kaggle from GCS.
+    name: Publish to Kaggle
+    needs: retrieve
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - name: Stage full history from GCS
+        run: uv run python sync_kaggle.py kaggle_upload
+      - name: Create Kaggle dataset version
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: >-
+          uvx kaggle datasets version
+          -p kaggle_upload
+          -m "Daily update ${{ github.run_id }}"
+          --dir-mode skip
