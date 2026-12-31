@@ -41,11 +41,13 @@ jobs:
           API_KEY: ${{ secrets.API_KEY }}
         run: uv run python daily.py
       - name: Keep CSV as workflow artifact
+        # Also when the upload fails: the chart cannot be retrieved again.
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: trending-csv
           path: data/*.csv
-          retention-days: 5
+          retention-days: 30
 
   kaggle:
     # Separate job: the GCS upload above is already done and cannot be undone
@@ -69,14 +71,14 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
-      - name: Stage full history from GCS
+      - name: Reconcile ledger and merge history
         run: uv run python sync_kaggle.py kaggle_upload
       - name: Create Kaggle dataset version
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: >-
-          uvx kaggle datasets version
+          uv run --group kaggle kaggle datasets version
           -p kaggle_upload
           -m "Daily update ${{ github.run_id }}"
           --dir-mode skip

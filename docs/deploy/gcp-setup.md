@@ -19,23 +19,29 @@ gcloud services enable iam.googleapis.com iamcredentials.googleapis.com \
   sts.googleapis.com storage.googleapis.com --project $PROJECT_ID
 ```
 
-## 2. Service account and roles
+## 2. Bucket, service account and roles
 
-The workflow creates the bucket if missing and writes objects, so the account
-needs bucket-create and object read/write. `roles/storage.admin` is the
-simplest; to narrow it, create the bucket once yourself and grant only
-`roles/storage.objectAdmin` on it.
+Create the bucket yourself and grant the account roles on that bucket only:
+`objectAdmin` to read and write objects, `legacyBucketReader` for the
+workflow's bucket existence check (`storage.buckets.get`).
 
 ```bash
+export BUCKET=gs://indonesias-trending-youtube-video-statistics
+export MEMBER=serviceAccount:$SA@$PROJECT_ID.iam.gserviceaccount.com
+
+gcloud storage buckets create $BUCKET --project $PROJECT_ID \
+  --location asia-southeast2 --uniform-bucket-level-access
+
 gcloud iam service-accounts create $SA --project $PROJECT_ID \
   --display-name "ytid-trends GitHub Actions"
 
-gcloud projects add-iam-policy-binding $PROJECT_ID \
-  --member "serviceAccount:$SA@$PROJECT_ID.iam.gserviceaccount.com" \
-  --role roles/storage.admin
+for role in roles/storage.objectAdmin roles/storage.legacyBucketReader; do
+  gcloud storage buckets add-iam-policy-binding $BUCKET \
+    --member $MEMBER --role $role
+done
 ```
 
-## 3. Workload Identity pool and provider (restricted to the repo)
+## 3. Workload Identity pool and provider (restricted to the repo's main branch)
 
 ```bash
 gcloud iam workload-identity-pools create $POOL --project $PROJECT_ID \
@@ -45,7 +51,7 @@ gcloud iam workload-identity-pools providers create-oidc $PROVIDER \
   --project $PROJECT_ID --location global --workload-identity-pool $POOL \
   --issuer-uri "https://token.actions.githubusercontent.com" \
   --attribute-mapping "google.subject=assertion.sub,attribute.repository=assertion.repository" \
-  --attribute-condition "assertion.repository == '$REPO'"
+  --attribute-condition "assertion.repository == '$REPO' && assertion.ref == 'refs/heads/main'"
 ```
 
 ## 4. Let the repo impersonate the service account
@@ -56,6 +62,10 @@ gcloud iam service-accounts add-iam-policy-binding \
   --role roles/iam.workloadIdentityUser \
   --member "principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$POOL/attribute.repository/$REPO"
 ```
+
+If the provider already exists, apply the same condition with
+`gcloud iam workload-identity-pools providers update-oidc $PROVIDER`
+(same `--project`, `--location`, `--workload-identity-pool` flags).
 
 ## 5. GitHub secrets and variables
 
@@ -73,12 +83,33 @@ Optional overrides (as env or variables you wire in): `GCS_PROJECT`,
 `GCS_BUCKET` (default `indonesias-trending-youtube-video-statistics`),
 `GCS_LOCATION` (default `asia-southeast2`).
 
+## 6. Seed the baseline (once, before the first run)
+
+The history published before this workflow lives only on Kaggle. Copy it to
+the bucket; the Kaggle job refuses to publish without it.
+
+```bash
+mkdir seed && cd seed
+KAGGLE=https://www.kaggle.com/api/v1/datasets/download/syahrulhamdani/indonesias-trending-youtube-video-statistics
+curl -L -o trending.zip $KAGGLE/trending.csv && unzip trending.zip
+curl -L -o category.json $KAGGLE/category.json
+gcloud storage cp trending.csv category.json $BUCKET/baseline/
+```
+
 ## Operation
 
 - Trigger manually: Actions, "Daily retrieval", Run workflow.
 - The `retrieve` job uploads to `gs://<bucket>/trending/dt=YYYY-MM-DD/`.
   The `kaggle` job runs after it and cannot affect it; if Kaggle fails, re-run
-  that job to re-sync from GCS.
-- Because Kaggle's docs do not say whether a new version keeps files absent
-  from the upload folder, the Kaggle job uploads the full history from GCS
-  every time, which is correct under either behaviour.
+  that job.
+- The `kaggle` job publishes `trending.csv` (baseline plus every snapshot) and
+  `category.json`.
+- `gs://<bucket>/ledger/ledger.json` lists each file sent to Kaggle (rows,
+  checksum, size) and the last version sent (`pending`) and confirmed
+  (`published`). Kaggle processes uploads with a delay, so a version is
+  confirmed by the following run.
+- The job stops without publishing if a recorded file is missing or changed in
+  GCS, or if Kaggle's `trending.csv` is not a version the ledger knows about
+  (for example after a manual upload). For a deliberate manual upload, copy the
+  new file to `baseline/trending.csv` and delete `ledger/ledger.json`; snapshots
+  already contained in it must be moved out of `trending/` first.

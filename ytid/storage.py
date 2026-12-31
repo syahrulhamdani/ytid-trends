@@ -7,9 +7,9 @@ import json
 import logging
 import re
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
-from google.api_core.exceptions import Conflict, Forbidden
+from google.api_core.exceptions import Conflict, Forbidden, GoogleAPIError
 from google.cloud import storage as gcs
 
 from ytid.exceptions import StorageError
@@ -80,29 +80,24 @@ def upload_trending(client, bucket_name: str, path: str) -> str:
 
 
 def publish(client, bucket_name: str, location: str, path: str) -> str:
-    """Ensure the bucket, log the latest previous partition, upload."""
+    """Ensure the bucket, upload, log the latest previous partition."""
     ensure_bucket(client, bucket_name, location)
     current = partition_from_filename(path)
-    previous = latest_previous_partition(client, bucket_name, current)
-    _LOGGER.info("Latest previous partition before %s: %s", current,
-                 previous or "none (first run)")
     name = upload_trending(client, bucket_name, path)
     _LOGGER.info("Uploaded gs://%s/%s", bucket_name, name)
+    try:
+        previous = latest_previous_partition(client, bucket_name, current)
+        _LOGGER.info("Latest previous partition before %s: %s", current,
+                     previous or "none (first run)")
+    except GoogleAPIError as exc:
+        _LOGGER.warning("Could not list earlier partitions: %s", exc)
     return name
 
 
-def download_all(client, bucket_name: str, dest) -> List[Path]:
-    """Download every retrieval CSV in the bucket (full history) into dest."""
-    dest = Path(dest)
-    dest.mkdir(parents=True, exist_ok=True)
-    paths = []
-    for blob in client.list_blobs(bucket_name, prefix=PREFIX):
-        if not blob.name.endswith(".csv"):
-            continue
-        target = dest / Path(blob.name).name
-        blob.download_to_filename(target.as_posix())
-        paths.append(target)
-    return paths
+def list_objects(client, bucket_name: str, prefix: str) -> Dict[str, object]:
+    """Return the blobs under `prefix`, by object name."""
+    blobs = client.list_blobs(bucket_name, prefix=prefix)
+    return {blob.name: blob for blob in blobs}
 
 
 def write_kaggle_metadata(dest, dataset_id: str) -> Path:

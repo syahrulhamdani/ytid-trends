@@ -33,7 +33,8 @@ export the variables in your shell and run `uv run python main.py`.
 ## Daily workflow
 
 A scheduled GitHub Actions workflow retrieves the trending videos daily,
-stores them in GCS and publishes the dataset to Kaggle. One-time setup:
+stores them in GCS and publishes the dataset to Kaggle, keeping a ledger
+that reconciles the two. One-time setup:
 [docs/deploy/gcp-setup.md](docs/deploy/gcp-setup.md). Locally,
 `GCS_UPLOAD=true uv run python daily.py` adds the GCS upload; without it,
 `daily.py` behaves like `main.py`.

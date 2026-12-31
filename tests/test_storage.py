@@ -111,18 +111,17 @@ def test_publish_does_not_upload_when_bucket_missing():
     bucket.blob.assert_not_called()
 
 
-def test_download_all_pulls_every_partition(tmp_path):
-    client, _ = _client()
-    blobs = []
-    for n in ["trending/dt=2026-01-01/trending_a.csv",
-              "trending/dt=2026-01-02/trending_b.csv", "trending/"]:
-        b = MagicMock()
-        b.name = n
-        blobs.append(b)
-    client.list_blobs.return_value = blobs
-    paths = storage.download_all(client, "b", tmp_path)
-    assert sorted(p.name for p in paths) == ["trending_a.csv", "trending_b.csv"]
-    blobs[0].download_to_filename.assert_called_once()
+def test_list_objects_by_name(gcs):
+    gcs.store.update({"trending/a.csv": b"", "baseline/b.csv": b""})
+    assert list(storage.list_objects(gcs, "b", "trending/")) == ["trending/a.csv"]
+
+
+def test_publish_uploads_even_if_listing_fails():
+    client, bucket = _client()
+    client.list_blobs.side_effect = Forbidden("no")
+    storage.publish(client, "b", "asia-southeast2",
+                    "data/trending_20260102.0000.csv")
+    bucket.blob.return_value.upload_from_filename.assert_called_once()
 
 
 def test_write_kaggle_metadata(tmp_path):

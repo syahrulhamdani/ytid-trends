@@ -20,6 +20,9 @@ package = false
 dev = [
     "pytest>=9.2.0",
 ]
+kaggle = [
+    "kaggle==2.2.6",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

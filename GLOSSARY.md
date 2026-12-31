@@ -32,6 +32,14 @@ _Avoid_: Database, dump
 A Jakarta-time stamp that identifies one retrieval's output within the dataset.
 _Avoid_: Run id, batch id
 
+**Baseline**:
+The part of the dataset published before the daily workflow existed.
+_Avoid_: Seed, backup
+
+**Ledger**:
+The record of which files were sent to Kaggle and which version is live there.
+_Avoid_: Log, manifest
+
 **Deprecated statistic**:
 A statistic the dataset keeps for schema compatibility but that YouTube no longer provides: dislike and favorite counts.
 _Avoid_: Legacy field, null column
