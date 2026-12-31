@@ -4,7 +4,7 @@ One-time setup for `.github/workflows/daily.yml`. Run as a project owner.
 The workflow authenticates with Workload Identity Federation (no JSON keys).
 
 ```bash
-export PROJECT_ID=dan-remote-coding-agents
+export PROJECT_ID=<project-id>
 export PROJECT_NUMBER=<PROJECT_NUMBER>   # gcloud projects describe $PROJECT_ID --format='value(projectNumber)'
 export REPO=syahrulhamdani/ytid-trends
 export SA=ytid-trends-ci
