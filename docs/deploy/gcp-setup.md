@@ -74,8 +74,7 @@ Repository settings, Secrets and variables, Actions.
 | Kind | Name | Value |
 | --- | --- | --- |
 | Secret | `API_KEY` | YouTube Data API key |
-| Secret | `KAGGLE_USERNAME` | Kaggle username |
-| Secret | `KAGGLE_KEY` | Kaggle API key |
+| Secret | `KAGGLE_API_TOKEN` | API token from your Kaggle account settings |
 | Variable | `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/<PROJECT_NUMBER>/locations/global/workloadIdentityPools/github/providers/ytid-trends` |
 | Variable | `GCP_SERVICE_ACCOUNT` | `ytid-trends-ci@dan-remote-coding-agents.iam.gserviceaccount.com` |
 

@@ -75,8 +75,7 @@ jobs:
         run: uv run python sync_kaggle.py kaggle_upload
       - name: Create Kaggle dataset version
         env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: >-
           uv run --group kaggle kaggle datasets version
           -p kaggle_upload
