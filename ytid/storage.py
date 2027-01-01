@@ -22,7 +22,8 @@ _FILENAME_RE = re.compile(r"trending_(\d{4})(\d{2})(\d{2})\.\d{4}\.csv$")
 
 
 def client(project: str) -> gcs.Client:
-    return gcs.Client(project=project)
+    """Return a client; an empty project means the credentials' project."""
+    return gcs.Client(project=project or None)
 
 
 def ensure_bucket(client, name: str, location: str) -> None:

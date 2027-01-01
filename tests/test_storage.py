@@ -3,7 +3,7 @@
 Boundary: a mocked google.cloud.storage Client; no network, no credentials.
 """
 import json
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from google.api_core.exceptions import Conflict, Forbidden
@@ -128,3 +128,10 @@ def test_write_kaggle_metadata(tmp_path):
     storage.write_kaggle_metadata(tmp_path, "u/slug")
     meta = json.loads((tmp_path / "dataset-metadata.json").read_text())
     assert meta == {"id": "u/slug"}
+
+
+@pytest.mark.parametrize("configured, passed", [("", None), ("p", "p")])
+def test_client_project_falls_back_to_credentials(configured, passed):
+    with patch.object(storage.gcs, "Client") as gcs_client:
+        storage.client(configured)
+    gcs_client.assert_called_once_with(project=passed)
