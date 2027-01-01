@@ -72,6 +72,8 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
       - name: Reconcile ledger and merge history
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: uv run python sync_kaggle.py kaggle_upload
       - name: Create Kaggle dataset version
         env:

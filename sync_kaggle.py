@@ -52,7 +52,8 @@ def stage(dest: str) -> None:
     state = ledger.load(client, bucket)
     now = datetime.now(timezone.utc).isoformat()
     ledger.check_storage(state, blobs)
-    live = kaggle_api.file_sizes(config.KAGGLE_DATASET).get("trending.csv", 0)
+    sizes = kaggle_api.file_sizes(config.KAGGLE_DATASET, config.KAGGLE_API_TOKEN)
+    live = sizes.get("trending.csv", 0)
     ledger.confirm(state, live, blobs[BASELINE_CSV].size, now)
 
     dest = Path(dest)
