@@ -98,6 +98,8 @@ gcloud storage cp trending.csv category.json $BUCKET/baseline/
 
 ## Operation
 
+- The `kaggle` job is skipped unless the repository variable `KAGGLE_PUBLISH`
+  is `true` (see [the decision record](../adr/0001-pause-kaggle-publishing.md)).
 - Trigger manually: Actions, "Daily retrieval", Run workflow.
 - The `retrieve` job uploads to `gs://<bucket>/trending/dt=YYYY-MM-DD/`.
   The `kaggle` job runs after it and cannot affect it; if Kaggle fails, re-run

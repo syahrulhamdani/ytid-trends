@@ -55,6 +55,8 @@ jobs:
     # job (or re-dispatch) to re-sync Kaggle from GCS.
     name: Publish to Kaggle
     needs: retrieve
+    # Paused, see docs/adr/0001-pause-kaggle-publishing.md
+    if: ${{ vars.KAGGLE_PUBLISH == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
