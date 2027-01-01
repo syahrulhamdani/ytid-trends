@@ -76,9 +76,10 @@ Repository settings, Secrets and variables, Actions.
 | Secret | `API_KEY` | YouTube Data API key |
 | Secret | `KAGGLE_API_TOKEN` | API token from your Kaggle account settings |
 | Variable | `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/<PROJECT_NUMBER>/locations/global/workloadIdentityPools/github/providers/ytid-trends` |
-| Variable | `GCP_SERVICE_ACCOUNT` | `ytid-trends-ci@dan-remote-coding-agents.iam.gserviceaccount.com` |
+| Variable | `GCP_SERVICE_ACCOUNT` | `ytid-trends-ci@<project-id>.iam.gserviceaccount.com` |
 
-Optional overrides (as env or variables you wire in): `GCS_PROJECT`,
+The GCP project comes from the credentials. Optional overrides (as env or
+variables you wire in): `GCS_PROJECT`,
 `GCS_BUCKET` (default `indonesias-trending-youtube-video-statistics`),
 `GCS_LOCATION` (default `asia-southeast2`).
 
