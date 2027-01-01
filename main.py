@@ -42,6 +42,7 @@ def main():
     df_saved = pd.read_csv(filename)
     _LOGGER.info("Done saving %d trending videos (%s). Total videos: %d",
                  df_videos.shape[0], filename, df_saved.shape[0])
+    return filename
 
 
 if __name__ == "__main__":
